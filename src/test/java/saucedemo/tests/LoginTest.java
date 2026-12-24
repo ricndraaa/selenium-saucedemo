@@ -33,22 +33,39 @@ public class LoginTest {
     }
 
     @Test
-    public void lockedOutUserShouldSeeErrorMessage(){
+    public void lockedOutUserShouldSeeErrorMessage() {
         WebDriver driver = new ChromeDriver();
         driver.manage().window().maximize();
         driver.get("https://www.saucedemo.com");
-        
-       
 
         driver.findElement(By.id("user-name")).sendKeys("locked_out_user");
         driver.findElement(By.id("password")).sendKeys("secret_sauce");
         driver.findElement(By.id("login-button")).click();
 
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        WebElement errorMsg = wait
+                .until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-test='error']")));
+
+        assertThat(errorMsg.getText()).contains("locked out");
+
+        driver.quit();
+    }
+
+    @Test
+    public void emptyInputUserShouldSeeErrorMessage() {
+        WebDriver driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        driver.get("https://www.saucedemo.com");
+
+        driver.findElement(By.id("login-button")).click();
 
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        WebElement errorMsg = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-test='error']")));
-        
-        assertThat(errorMsg.getText()).contains("locked out");
+        WebElement errorMsg = wait
+                .until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[data-test='error']")));
+
+        assertThat(errorMsg.getText()).contains("Username is required");
+
+        driver.quit();
     }
 
 }
